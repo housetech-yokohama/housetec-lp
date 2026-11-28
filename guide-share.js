@@ -17,6 +17,8 @@
   const input = root.querySelector('[data-guide-share-url]');
   const copyButton = root.querySelector('[data-guide-copy]');
   const shareButton = root.querySelector('[data-guide-native-share]');
+  const lineLink = root.querySelector('[data-guide-line-share]');
+  const lineHelp = root.querySelector('[data-guide-line-help]');
   const status = root.querySelector('[data-guide-share-status]');
   if (!input || !copyButton || !shareButton || !status) return;
 
@@ -43,6 +45,16 @@
       copyButton.disabled = false;
     }
   });
+
+  // LINE's URL scheme supports the iOS/Android app, not desktop LINE.
+  const mobileLine = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '') ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (lineLink && mobileLine) {
+    lineLink.href = 'https://line.me/R/share?text=' +
+      encodeURIComponent(guide.title + '\n' + guide.url);
+    lineLink.hidden = false;
+    if (lineHelp) lineHelp.hidden = false;
+  }
 
   const shareData = { title: guide.title, url: guide.url };
   let canShare = typeof navigator.share === 'function';
