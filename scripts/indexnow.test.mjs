@@ -69,3 +69,28 @@ test('throttling or rejected requests fail and are not automatically retried', a
   await assert.rejects(notify([{ url: [...allowed][0] }], key, async () => { calls++; return { status: 429 }; }), /HTTP 429/);
   assert.equal(calls, 1);
 });
+
+test('robots-only and canonical-only corrections are meaningful publishing changes', () => {
+  const indexed = html('同じ本文', '<meta name="robots" content="index,follow">');
+  const blocked = html('同じ本文', '<meta name="robots" content="noindex,follow">');
+  const wrongCanonical = indexed.replace('/kanagawa-baikyaku.html', '/wrong.html');
+  assert.notEqual(fingerprint(indexed), fingerprint(blocked));
+  assert.notEqual(fingerprint(indexed), fingerprint(wrongCanonical));
+  assert.equal(changedPages(['kanagawa-baikyaku.html'], () => blocked, () => indexed, allowed).length, 1);
+  assert.equal(changedPages(['kanagawa-baikyaku.html'], () => wrongCanonical, () => indexed, allowed).length, 1);
+});
+
+test('an old noindex page is not mistaken for the indexable published revision', async () => {
+  const current = html('同じ本文', '<meta name="robots" content="index,follow">');
+  const old = html('同じ本文', '<meta name="robots" content="noindex,follow">');
+  await assert.rejects(waitForPublication([{ url: [...allowed][0], fingerprint: fingerprint(current) }], key,
+    async (url) => ({ status: 200, text: async () => url.endsWith('.txt') ? key : old }), async () => {}),
+    /no IndexNow request was sent/);
+});
+
+test('structured and homepage component data changes are detected, date-only refreshes are ignored', () => {
+  const structured = (author, date) => html().replace('</head>', '<script type="application/ld+json">' + JSON.stringify({ author, dateModified: date }) + '</script></head>');
+  assert.notEqual(fingerprint(structured('営業部', '2026-11-29')), fingerprint(structured('担当者', '2026-11-29')));
+  assert.equal(fingerprint(structured('営業部', '2026-11-29')), fingerprint(structured('営業部', '2026-11-30')));
+  assert.notEqual(fingerprint(html().replace('</body>', '<script type="text/x-dc">const copy = "旧案内";</script></body>')), fingerprint(html().replace('</body>', '<script type="text/x-dc">const copy = "新案内";</script></body>')));
+});

@@ -2,7 +2,7 @@
 
 The `Notify search engines of published updates` workflow runs for pushes to `main`. It uses IndexNow to notify participating search engines (including Bing); this does not submit URLs to Google.
 
-The script compares the previous and new HTML, ignoring CSS, scripts, comments and whitespace-only changes. Only new or changed, indexable HTML pages with a matching canonical URL on `housetec-lp.vercel.app` and a sitemap entry are eligible. It does not backfill old updates. Deleted, redirected, noindex and unlisted pages are outside this workflow's scope.
+The script compares the previous and new HTML, including canonical and indexing directives, including JSON-LD and homepage component data. Cosmetic CSS, ordinary JavaScript, comments, whitespace-only changes and JSON-LD dateModified-only edits are ignored. Only new or changed, indexable HTML pages with a matching canonical URL on `housetec-lp.vercel.app` and a sitemap entry are eligible. It does not backfill old updates. Deleted, redirected, noindex and unlisted pages are outside this workflow's scope.
 
 Before submitting, the script checks the public verification file and waits for each live page's content fingerprint to match the commit. An unavailable or superseded deployment fails without sending a notification. Review a failed run if a later deployment overtakes it; do not repeatedly resubmit unchanged URLs.
 

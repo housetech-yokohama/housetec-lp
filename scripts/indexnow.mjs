@@ -36,17 +36,28 @@ export function pageInfo(path, html, allowed) {
 }
 
 // Compare reader-visible text, descriptions, links and image alternatives.
-// CSS, JavaScript, comments and whitespace-only edits do not cause notifications.
+// Ignore cosmetic CSS and ordinary JavaScript; include structured and component data.
 export function fingerprint(html) {
   const clean = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
   const body = clean.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1] || clean;
   const text = body.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
   const title = clean.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.trim() || '';
-  const descriptions = [...clean.matchAll(/<meta\b[^>]*>/gi)].map((match) => attributes(match[0]))
-    .filter((tag) => tag.name === 'description' || tag.property === 'og:description').map((tag) => tag.content);
+  const tags = [...clean.matchAll(/<(?:link|meta)\b[^>]*>/gi)].map((match) => attributes(match[0]));
+  const descriptions = tags.filter((tag) => tag.name === 'description' || tag.property === 'og:description').map((tag) => tag.content);
+  const canonical = tags.filter((tag) => (tag.rel || '').toLowerCase().split(/\s+/).includes('canonical')).map((tag) => tag.href);
+  const directives = tags.filter((tag) => /^(robots|bingbot)$/i.test(tag.name || ''))
+    .map((tag) => [tag.name.toLowerCase(), (tag.content || '').toLowerCase().split(/[,\s]+/).filter(Boolean).sort()]);
+  const dataScripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].flatMap((match) => {
+    const type = attributes(match[1]).type?.toLowerCase();
+    if (type === 'application/ld+json') {
+      try { return [JSON.stringify(JSON.parse(match[2]), (key, value) => key === 'dateModified' ? undefined : value)]; }
+      catch { return [match[2].trim()]; }
+    }
+    return type === 'text/x-dc' ? [match[2].replace(/\s+/g, ' ').trim()] : [];
+  });
   const links = [...body.matchAll(/<a\b[^>]*>/gi)].map((match) => attributes(match[0]).href || '');
   const alternatives = [...body.matchAll(/<img\b[^>]*>/gi)].map((match) => attributes(match[0]).alt || '');
-  return createHash('sha256').update(JSON.stringify({ text, title, descriptions, links, alternatives })).digest('hex');
+  return createHash('sha256').update(JSON.stringify({ text, title, descriptions, canonical, directives, dataScripts, links, alternatives })).digest('hex');
 }
 
 export function changedPages(paths, readBefore, readAfter, allowed) {
