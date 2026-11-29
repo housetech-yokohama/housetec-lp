@@ -1,0 +1,31 @@
+name: Notify search engines of published updates
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**/*.html'
+      - 'sitemap.xml'
+      - '*.txt'
+      - 'scripts/indexnow*.mjs'
+      - '.github/workflows/indexnow.yml'
+permissions:
+  contents: read
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify submission safeguards
+        run: node --test scripts/indexnow.test.mjs
+      - name: Notify only published content changes
+        env:
+          INDEXNOW_KEY_FILE: 7a20e8951fcad65beac333d6989cd8cd.txt
+        run: node scripts/indexnow.mjs
