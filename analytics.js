@@ -33,7 +33,16 @@
         { source: 'google', medium: 'organic', name: 'gbp_profile' },
         { source: 'google', medium: 'organic', name: 'souzoku_guide_post', path: '/souzoku-baikyaku.html' },
         { source: 'google', medium: 'organic', name: 'kanagawa_market_post', path: '/kanagawa-baikyaku.html' },
-        { source: 'instagram', medium: 'social', name: 'souzoku_guide_story', path: '/souzoku-baikyaku.html' }
+        { source: 'instagram', medium: 'social', name: 'souzoku_guide_story', path: '/souzoku-baikyaku.html' },
+        { source: 'line', medium: 'broadcast', name: 'seller_guide_20261128', path: '/kanagawa-baikyaku.html' },
+        { source: 'outlook', medium: 'email', name: 'seller_guide_signature', path: '/kanagawa-baikyaku.html' },
+        { source: 'outlook', medium: 'email', name: 'relocation_template', path: '/kanagawa-baikyaku.html' },
+        { source: 'housetec', medium: 'email', name: 'relocation_guide_followup', path: '/kanagawa-baikyaku.html' },
+        { source: 'line', medium: 'chat', name: 'inheritance_guide_reply', path: '/souzoku-baikyaku.html' },
+        { source: 'line', medium: 'chat', name: 'relocation_guide_reply', path: '/kanagawa-baikyaku.html' },
+        { source: 'youtube', medium: 'referral', name: 'seller_guide_post_20261129', path: '/kanagawa-baikyaku.html' },
+        { source: 'rokunavi', medium: 'referral', name: 'seller_guide_article', path: '/kanagawa-baikyaku.html' },
+        { source: 'ekiten', medium: 'referral', name: 'seller_guide_notice', path: '/kanagawa-baikyaku.html' }
       ];
       const approved = campaigns.find(item =>
         (!item.path || item.path === window.location.pathname) &&
@@ -62,7 +71,7 @@
     if (!started || disabled || typeof window.gtag !== 'function') return;
     try { window.gtag('event', name, params); } catch (_) {}
   }
-  const consultationLocations = new Set(['home_inheritance', 'kanagawa_compare', 'tamura_profile', 'seller_faq', 'oguchi_case', 'oguchi_voice', 'rokkakubashi_case', 'nakatehara_case', 'home_sale_hero', 'home_sale_mobile', 'kanagawa_hero', 'kanagawa_cases', 'home_sale_menu', 'home_sale_bottom', 'home_sale_cases', 'valueup_hero', 'valueup_compare', 'home_topic_inheritance', 'home_topic_sale_review', 'home_topic_relocation', 'home_topic_comparison', 'kanagawa_sale_review', 'souzoku_guide', 'kanagawa_relocation', 'hakuraku_relocation']);
+  const consultationLocations = new Set(['home_inheritance', 'kanagawa_compare', 'tamura_profile', 'seller_faq', 'oguchi_case', 'oguchi_voice', 'rokkakubashi_case', 'nakatehara_case', 'home_sale_hero', 'home_sale_mobile', 'kanagawa_hero', 'kanagawa_cases', 'home_sale_menu', 'home_sale_bottom', 'home_sale_cases', 'valueup_hero', 'valueup_compare', 'home_topic_inheritance', 'home_topic_sale_review', 'home_topic_relocation', 'home_topic_comparison', 'kanagawa_sale_review', 'souzoku_guide', 'kanagawa_relocation', 'hakuraku_relocation', 'inheritance_demolition', 'kanagawa_assessment_preparation', 'kanagawa_mansion_sale', 'kanagawa_occupied_sale', 'kanagawa_sale_methods']);
   const consultationTopics = new Set(['inheritance', 'relocation', 'sale_review', 'comparison']);
   const consultationForms = { '/Contact.dc.html': 'contact', '/Assessment.dc.html': 'assessment', '/Reservation.dc.html': 'reservation' };
   function trackConsultation(anchor) {

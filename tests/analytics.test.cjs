@@ -97,7 +97,16 @@ test('inheritance guide is a fixed public page and consultation clicks stay dist
 const distributionCampaigns = [
   ['google','organic','souzoku_guide_post','/souzoku-baikyaku.html'],
   ['instagram','social','souzoku_guide_story','/souzoku-baikyaku.html'],
-  ['google','organic','kanagawa_market_post','/kanagawa-baikyaku.html']
+  ['google','organic','kanagawa_market_post','/kanagawa-baikyaku.html'],
+  ['line','broadcast','seller_guide_20261128','/kanagawa-baikyaku.html'],
+  ['outlook','email','seller_guide_signature','/kanagawa-baikyaku.html'],
+  ['outlook','email','relocation_template','/kanagawa-baikyaku.html'],
+  ['housetec','email','relocation_guide_followup','/kanagawa-baikyaku.html'],
+  ['line','chat','inheritance_guide_reply','/souzoku-baikyaku.html'],
+  ['line','chat','relocation_guide_reply','/kanagawa-baikyaku.html'],
+  ['youtube','referral','seller_guide_post_20261129','/kanagawa-baikyaku.html'],
+  ['rokunavi','referral','seller_guide_article','/kanagawa-baikyaku.html'],
+  ['ekiten','referral','seller_guide_notice','/kanagawa-baikyaku.html']
 ];
 for (const [source,medium,name,pathname] of distributionCampaigns) {
   test(name+': only the approved constants are passed while raw queries and referrers stay private',()=>{
@@ -145,4 +154,47 @@ test('existing Business Profile attribution stays available on public pages',()=
     const s=setup({pathname,search:'?utm_source=google&utm_medium=organic&utm_campaign=gbp_profile'});
     const config=s.commands().find(v=>v[0]==='config')[2];assert.equal(config.campaign_name,'gbp_profile');assert.equal(config.campaign_source,'google');assert.equal(config.campaign_medium,'organic');
   }
+});
+
+test('distribution tags remain strict for every approved guide entry',()=>{
+  for(const [source,medium,name,pathname] of distributionCampaigns){
+    const entries=[['utm_source',source],['utm_medium',medium],['utm_campaign',name]];
+    for(const key of ['utm_source','utm_medium','utm_campaign']){
+      const duplicate=new URLSearchParams(entries);duplicate.append(key,duplicate.get(key));
+      const mixed=new URLSearchParams(entries);mixed.set(key,'private@example.com');
+      for(const query of [duplicate,mixed]){
+        const s=setup({pathname,search:'?'+query.toString()});
+        const config=s.commands().find(v=>v[0]==='config')[2];
+        assert.equal(config.campaign_name,undefined,name+': '+key);
+        assert.ok(!JSON.stringify(s.commands()).includes('private@example.com'));
+      }
+    }
+  }
+});
+test('every published consultation link emits only its approved location and form type',()=>{
+  const files=['index.html','ValueUp.dc.html','Assessment.dc.html','Contact.dc.html','Reservation.dc.html','kanagawa-baikyaku.html','hakuraku-baikyaku.html','rokkakubashi-baikyaku.html','privacy.html','rokkakubashi-souzoku-jirei.html','oguchi-souzoku-jirei.html','nakatehara-baikyaku-jirei.html','souzoku-baikyaku.html'];
+  let checked=0;
+  for(const file of files){
+    const html=fs.readFileSync(path.join(__dirname,'..',file),'utf8');
+    for(const match of html.matchAll(/<a\b[^>]*>/g)){
+      const tag=match[0],location=tag.match(/data-consultation-location="([^"]+)"/)?.[1];
+      if(!location)continue;
+      const href=tag.match(/href="([^"]+)"/)?.[1];assert.ok(href,file+': '+location);
+      const s=setup({pathname:file==='index.html'?'/':'/'+file});
+      s.handlers.click({composedPath:()=>[consultationAnchor(href,location)]});
+      const events=s.commands().filter(v=>v[0]==='event');
+      assert.equal(events.length,1,file+': '+location);
+      assert.equal(events[0][1],'consultation_click');
+      assert.equal(events[0][2].cta_location,location);
+      assert.deepEqual(Object.keys(events[0][2]),['cta_location','form_type','transport_type']);
+      assert.ok(!JSON.stringify(events).includes('topic='));
+      checked++;
+    }
+  }
+  assert.ok(checked>20);
+});
+test('unapproved consultation locations never forward attribute input',()=>{
+  const s=setup();
+  for(const location of ['private@example.com','kanagawa_occupied_sale private@example.com','unknown'])s.handlers.click({composedPath:()=>[consultationAnchor('/Contact.dc.html',location)]});
+  assert.equal(s.commands().filter(v=>v[0]==='event').length,0);
 });
