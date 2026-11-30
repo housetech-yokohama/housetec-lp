@@ -44,11 +44,11 @@ for(const [file,type] of [['Assessment.dc.html','assessment'],['Contact.dc.html'
 const consultationAnchor = (href, location='home_topic_sale_review') => ({ tagName:'A', getAttribute: key => key === 'href' ? href : key === 'data-consultation-location' ? location : null });
 test('approved topic links retain consultation click measurement without sending their query or text', () => {
   const s = setup();
-  for (const topic of ['inheritance','relocation','sale_review','comparison']) {
+  for (const topic of ['inheritance','relocation','sale_review','comparison','occupied_sale','demolition_comparison']) {
     s.handlers.click({composedPath:()=>[consultationAnchor('/Contact.dc.html?topic=' + topic)]});
   }
   const events=s.commands().filter(v=>v[0]==='event' && v[1]==='consultation_click');
-  assert.equal(events.length,4);
+  assert.equal(events.length,6);
   for(const event of events) assert.deepEqual(Object.keys(event[2]),['cta_location','form_type','transport_type']);
   assert.ok(!JSON.stringify(events).includes('topic='));
 });
