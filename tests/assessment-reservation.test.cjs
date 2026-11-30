@@ -73,6 +73,44 @@ for (const [file, endpoint, type] of [['Assessment.dc.html','xpqvnbbz','無料�
     const {c,calls}=setup(success);c.state.form.consent=false;await c.handleSubmit(event());assert.equal(calls.length,0);assert.ok(c.state.errors.consent);
     c.state.form.consent=true;c.state.form.honeypot='bot';await c.handleSubmit(event());assert.equal(calls.length,0);assert.equal(c.state.submitted,false);assert.equal(c.state.submitFailed,true);
   });
+  if(type==='無料査定'){
+    for(const phone of ['', '   ', '045-430-3383']){
+      test(file+': optional phone accepts '+JSON.stringify(phone)+' with required information',async()=>{
+        const {c,calls}=setup(success);c.state.form.phone=phone;
+        await c.handleSubmit(event());
+        assert.equal(calls.length,1);
+        assert.equal(c.state.submitted,true);
+        assert.equal(JSON.parse(calls[0][1].body).phone,phone.trim());
+      });
+    }
+    test(file+': a supplied malformed phone is rejected before sending',async()=>{
+      const {c,calls}=setup(success);c.state.form.phone='not-a-number';
+      await c.handleSubmit(event());
+      assert.equal(calls.length,0);assert.ok(c.state.errors.phone);
+      assert.equal(c.state.submitted,false);
+    });
+    for(const [field,value] of [['name',' '],['email','invalid'],['address',' '],['consent',false]]){
+      test(file+': optional phone does not bypass required '+field,async()=>{
+        const {c,calls}=setup(success);c.state.form.phone='';c.state.form[field]=value;
+        await c.handleSubmit(event());assert.equal(calls.length,0);
+        assert.ok(c.state.errors[field]);assert.equal(c.state.submitted,false);
+      });
+    }
+    test(file+': optional phone is clearly labelled and accessible',()=>{
+      assert.match(html,/htmlFor="assessment-phone"[^>]*>電話番号[^<]*<span[^>]*>任意/);
+      assert.match(html,/空欄の場合は、メールでご連絡します/);
+      const input=html.match(/<input[^>]*id="assessment-phone"[^>]*>/)[0];
+      assert.doesNotMatch(input,/required/);
+      assert.match(input,/autoComplete="tel"/);
+      assert.match(input,/aria-describedby="assessment-phone-help"/);
+    });
+  }else{
+    test(file+': reservation phone remains required',async()=>{
+      const {c,calls}=setup(success);c.state.form.phone='';
+      await c.handleSubmit(event());assert.equal(calls.length,0);
+      assert.ok(c.state.errors.phone);assert.equal(c.state.submitted,false);
+    });
+  }
   test(file + ': visible error has phone fallback and form controls lock during requests',()=>{
     assert.match(html,/role="alert"/);assert.match(html,/href="tel:0454303383"/);assert.doesNotMatch(html,/Housetec LP\.dc\.html/);
     for(const control of html.matchAll(/<(?:input|select|textarea)\b[^>]*>/g)) assert.match(control[0],/disabled="\{\{ submitting \}\}"/);

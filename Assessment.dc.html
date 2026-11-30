@@ -82,7 +82,7 @@
       <div>
         <div style="font-size:13px;font-weight:700;color:#3D5AFE;letter-spacing:0.1em;margin-bottom:8px;">ASSESSMENT</div>
         <h1 style="font-size:30px;font-weight:900;margin:0 0 12px;">無料査定を依頼する</h1>
-        <p style="font-size:15px;color:#5B647A;line-height:1.8;margin:0 0 24px;">下記フォームにご入力ください。担当者より2営業日以内にご連絡いたします。</p>
+        <p style="font-size:15px;color:#5B647A;line-height:1.8;margin:0 0 24px;">お名前・メールアドレス・物件所在地と、個人情報の取り扱いへの同意が必要です。電話番号は任意です。担当者より2営業日以内にご連絡いたします。</p>
         <sc-if value="{{ submitFailed }}" hint-placeholder-val="{{ false }}">
           <div role="alert" style="background:#FFF1EE;border:1px solid #FFC9BB;border-radius:12px;padding:16px 18px;font-size:14px;color:#B3401F;margin-bottom:24px;">{{ errorMessage }}<br/><a href="tel:0454303383">電話：045-430-3383</a></div>
         </sc-if>
@@ -98,8 +98,8 @@
             <input disabled="{{ submitting }}" type="text" value="{{ form.furigana }}" onChange="{{ onFurigana }}" style="width:100%;padding:14px 16px;border:1.5px solid #E7EAF3;border-radius:12px;font-size:15px;color:#1B2440;box-sizing:border-box;" placeholder="ヤマダ タロウ" />
           </div>
           <div>
-            <label style="font-size:13px;font-weight:700;display:block;margin-bottom:8px;">電話番号 <span style="color:#FF7A59;">必須</span></label>
-            <input disabled="{{ submitting }}" type="tel" value="{{ form.phone }}" onChange="{{ onPhone }}" style="width:100%;padding:14px 16px;border:1.5px solid #E7EAF3;border-radius:12px;font-size:15px;color:#1B2440;box-sizing:border-box;" placeholder="045-000-0000" />
+            <label htmlFor="assessment-phone" style="font-size:13px;font-weight:700;display:block;margin-bottom:8px;">電話番号 <span style="color:#5B647A;font-weight:400;">任意</span></label>
+            <input disabled="{{ submitting }}" type="tel" id="assessment-phone" name="phone" autoComplete="tel" aria-describedby="assessment-phone-help" value="{{ form.phone }}" onChange="{{ onPhone }}" style="width:100%;padding:14px 16px;border:1.5px solid #E7EAF3;border-radius:12px;font-size:15px;color:#1B2440;box-sizing:border-box;" placeholder="045-000-0000" /><p id="assessment-phone-help" style="font-size:13px;line-height:1.8;color:#5B647A;margin:8px 0 0;">お電話での連絡をご希望の場合にご入力ください。空欄の場合は、メールでご連絡します。</p>
             <sc-if value="{{ errors.phone }}"><div style="font-size:12px;color:#FF7A59;margin-top:6px;">{{ errors.phone }}</div></sc-if>
           </div>
           <div>
@@ -184,7 +184,7 @@ class Component extends DCLogic {
     const f = this.state.form;
     const errors = {};
     if (!f.name.trim()) errors.name = 'お名前をご入力ください。';
-    if (!f.phone.trim() || !/^0\d{1,4}-?\d{1,4}-?\d{3,4}$/.test(f.phone.trim().replace(/\s/g, ''))) errors.phone = '正しい電話番号をご入力ください。';
+    if (f.phone.trim() && !/^0\d{1,4}-?\d{1,4}-?\d{3,4}$/.test(f.phone.trim().replace(/\s/g, ''))) errors.phone = '正しい電話番号をご入力ください。';
     if (!f.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) errors.email = '正しいメールアドレスをご入力ください。';
     if (!f.address.trim()) errors.address = '物件所在地をご入力ください。';
     if (!f.consent) errors.consent = '個人情報の取り扱いへの同意が必要です。';
