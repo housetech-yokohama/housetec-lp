@@ -182,7 +182,7 @@ test('markup exposes an error and phone fallback; stale home links and PII loggi
 });
 
 test('fixed consultation topics arrive as editable message text without sending', () => {
-  for (const topic of ['inheritance', 'relocation', 'sale_review', 'comparison']) {
+  for (const topic of ['inheritance', 'relocation', 'sale_review', 'comparison', 'occupied_sale', 'demolition_comparison']) {
     const s = setup(success, { search: '?topic=' + topic, keepInitial: true });
     assert.ok(s.component.state.form.message.length > 10);
     assert.equal(s.component.state.form.name, '');
@@ -233,3 +233,24 @@ test('the editable starter is sent only with the visitor-confirmed form submissi
   assert.equal(s.calls.length, 1);
   assert.equal(JSON.parse(s.calls[0][1].body).message, expected);
 });
+
+for (const [file,location,topic,requiredWords] of [
+  ['kanagawa-baikyaku.html','kanagawa_occupied_sale','occupied_sale',['住みながら','内覧','退去']],
+  ['souzoku-baikyaku.html','inheritance_demolition','demolition_comparison',['古い建物','解体','費用']]
+]) {
+  test(location + ': the published button preserves its consultation intent in an editable unsent message', () => {
+    const guide=fs.readFileSync(path.join(__dirname,'..',file),'utf8');
+    const tag=[...guide.matchAll(/<a\b[^>]*>/g)].map(m=>m[0]).find(t=>t.includes('data-consultation-location="'+location+'"'));
+    assert.ok(tag);
+    const href=tag.match(/href="([^"]+)"/)[1];
+    assert.equal(href,'/Contact.dc.html?topic='+topic);
+    const s=setup(success,{search:href.slice(href.indexOf('?')),keepInitial:true});
+    for(const word of requiredWords) assert.ok(s.initialMessage.includes(word),word);
+    if(topic==='occupied_sale') assert.ok(!s.initialMessage.includes('購入'));
+    assert.equal(s.calls.length,0);
+    s.component.renderVals().onMessage({target:{value:'自分で書いた相談内容'}});
+    s.component.chooseStarter(topic);
+    assert.equal(s.component.state.form.message,'自分で書いた相談内容');
+    assert.equal(s.calls.length,0);
+  });
+}
