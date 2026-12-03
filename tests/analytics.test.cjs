@@ -107,7 +107,8 @@ const distributionCampaigns = [
   ['youtube','referral','seller_guide_post_20261129','/kanagawa-baikyaku.html'],
   ['rokunavi','referral','seller_guide_article','/kanagawa-baikyaku.html'],
   ['ekiten','referral','seller_guide_notice','/kanagawa-baikyaku.html'],
-  ['partner','referral','inheritance_checksheet','/souzoku-baikyaku.html']
+  ['partner','referral','inheritance_checksheet','/souzoku-baikyaku.html'],
+  ['youtube','referral','inheritance_cleanup_video_20261203','/souzoku-baikyaku.html']
 ];
 for (const [source,medium,name,pathname] of distributionCampaigns) {
   test(name+': only the approved constants are passed while raw queries and referrers stay private',()=>{
@@ -150,8 +151,8 @@ test('distribution matching rejects unknown, incomplete, mixed and duplicate cam
     assert.ok(!JSON.stringify(s.commands()).includes('hidden@example.com'));
   }
 });
-test('inheritance_checksheet is accepted only on the inheritance guide',()=>{
-  const search='?utm_source=partner&utm_medium=referral&utm_campaign=inheritance_checksheet';
+for(const [source,name] of [['partner','inheritance_checksheet'],['youtube','inheritance_cleanup_video_20261203']])test(name+' is accepted only on the inheritance guide',()=>{
+  const search='?utm_source='+source+'&utm_medium=referral&utm_campaign='+name;
   for(const pathname of ['/','/index.html','/kanagawa-baikyaku.html','/oguchi-souzoku-jirei.html','/Assessment.dc.html','/Contact.dc.html']){
     const s=setup({pathname,search});
     const config=s.commands().find(v=>v[0]==='config')[2];
