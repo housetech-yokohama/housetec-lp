@@ -106,7 +106,8 @@ const distributionCampaigns = [
   ['line','chat','relocation_guide_reply','/kanagawa-baikyaku.html'],
   ['youtube','referral','seller_guide_post_20261129','/kanagawa-baikyaku.html'],
   ['rokunavi','referral','seller_guide_article','/kanagawa-baikyaku.html'],
-  ['ekiten','referral','seller_guide_notice','/kanagawa-baikyaku.html']
+  ['ekiten','referral','seller_guide_notice','/kanagawa-baikyaku.html'],
+  ['partner','referral','inheritance_checksheet','/souzoku-baikyaku.html']
 ];
 for (const [source,medium,name,pathname] of distributionCampaigns) {
   test(name+': only the approved constants are passed while raw queries and referrers stay private',()=>{
@@ -147,6 +148,14 @@ test('distribution matching rejects unknown, incomplete, mixed and duplicate cam
     const s=setup({pathname:'/souzoku-baikyaku.html',search:'?'+query});
     assert.equal(s.commands().find(v=>v[0]==='config')[2].campaign_name,undefined,query);
     assert.ok(!JSON.stringify(s.commands()).includes('hidden@example.com'));
+  }
+});
+test('inheritance_checksheet is accepted only on the inheritance guide',()=>{
+  const search='?utm_source=partner&utm_medium=referral&utm_campaign=inheritance_checksheet';
+  for(const pathname of ['/','/index.html','/kanagawa-baikyaku.html','/oguchi-souzoku-jirei.html','/Assessment.dc.html','/Contact.dc.html']){
+    const s=setup({pathname,search});
+    const config=s.commands().find(v=>v[0]==='config')[2];
+    for(const key of ['campaign_source','campaign_medium','campaign_name'])assert.equal(config[key],undefined,pathname+': '+key);
   }
 });
 test('existing Business Profile attribution stays available on public pages',()=>{
@@ -198,3 +207,4 @@ test('unapproved consultation locations never forward attribute input',()=>{
   for(const location of ['private@example.com','kanagawa_occupied_sale private@example.com','unknown'])s.handlers.click({composedPath:()=>[consultationAnchor('/Contact.dc.html',location)]});
   assert.equal(s.commands().filter(v=>v[0]==='event').length,0);
 });
+
