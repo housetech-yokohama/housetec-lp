@@ -43,7 +43,8 @@
         { source: 'youtube', medium: 'referral', name: 'seller_guide_post_20261129', path: '/kanagawa-baikyaku.html' },
         { source: 'rokunavi', medium: 'referral', name: 'seller_guide_article', path: '/kanagawa-baikyaku.html' },
         { source: 'ekiten', medium: 'referral', name: 'seller_guide_notice', path: '/kanagawa-baikyaku.html' },
-        { source: 'partner', medium: 'referral', name: 'inheritance_checksheet', path: '/souzoku-baikyaku.html' }
+        { source: 'partner', medium: 'referral', name: 'inheritance_checksheet', path: '/souzoku-baikyaku.html' },
+        { source: 'youtube', medium: 'referral', name: 'inheritance_cleanup_video_20261203', path: '/souzoku-baikyaku.html' }
       ];
       const approved = campaigns.find(item =>
         (!item.path || item.path === window.location.pathname) &&
