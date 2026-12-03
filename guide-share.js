@@ -1,4 +1,4 @@
-/* Share only the public guide URL; never include the current query or fragment. */
+/* Share only a fixed public guide or case URL; never include the current query or fragment. */
 (() => {
   'use strict';
   const guides = {
@@ -9,6 +9,18 @@
     '/souzoku-baikyaku.html': {
       title: '神奈川区の相続した家の売却ガイド｜ハウステック',
       url: 'https://housetec-lp.vercel.app/souzoku-baikyaku.html'
+    },
+    '/oguchi-souzoku-jirei.html': {
+      title: '大口の相続戸建て売却事例｜ハウステック',
+      url: 'https://housetec-lp.vercel.app/oguchi-souzoku-jirei.html'
+    },
+    '/rokkakubashi-souzoku-jirei.html': {
+      title: '六角橋の相続戸建て売却事例｜ハウステック',
+      url: 'https://housetec-lp.vercel.app/rokkakubashi-souzoku-jirei.html'
+    },
+    '/nakatehara-baikyaku-jirei.html': {
+      title: '仲手原の不動産売却事例｜ハウステック',
+      url: 'https://housetec-lp.vercel.app/nakatehara-baikyaku-jirei.html'
     }
   };
   const guide = guides[window.location.pathname];
@@ -81,3 +93,4 @@
     }
   });
 })();
+
