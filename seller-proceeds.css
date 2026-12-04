@@ -1,0 +1,36 @@
+.seller-proceeds [hidden]{display:none!important}
+.seller-proceeds .proceeds-formula{padding:18px 20px;background:#edf0ff;border-radius:12px;line-height:1.8}
+.seller-proceeds .proceeds-help{font-size:14px;color:#4d5875}
+.seller-proceeds .proceeds-loan{margin:24px 0;padding:20px;background:#f7f9ff;border:1px solid #dce3f3;border-radius:12px}
+.seller-proceeds label{display:block;font-size:15px;font-weight:700;margin:18px 0 7px}
+.seller-proceeds .proceeds-loan label{margin-top:0}
+.seller-proceeds .proceeds-required,.seller-proceeds .proceeds-optional{display:inline-block;font-size:12px;line-height:1.6;color:#4d5875;font-weight:500}
+.seller-proceeds .proceeds-plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:24px 0 16px}
+.seller-proceeds fieldset{min-width:0;padding:12px 20px 24px;border:1px solid #b9c5df;border-radius:12px;margin:0}
+.seller-proceeds legend{font-size:18px;font-weight:700;padding:0 8px}
+.seller-proceeds .proceeds-input-wrap{display:flex;align-items:center;gap:10px;max-width:100%;min-width:0}
+.seller-proceeds input{min-width:0;width:100%;max-width:320px;min-height:48px;padding:10px 12px;border:1px solid #8d9ab6;border-radius:8px;background:#fff;color:#1b2440;font:inherit;font-size:18px;text-align:right}
+.seller-proceeds input[aria-invalid=true]{border:2px solid #ad2533}
+.seller-proceeds input:focus-visible,.seller-proceeds button:focus-visible{outline:3px solid #ffb74d;outline-offset:3px}
+.seller-proceeds .proceeds-input-wrap>span{flex-shrink:0;font-size:14px}
+.seller-proceeds .proceeds-field-help,.seller-proceeds .proceeds-note{font-size:14px;color:#4d5875;line-height:1.8}
+.seller-proceeds .proceeds-field-help{margin:8px 0 0}
+.seller-proceeds .proceeds-note{margin:24px 0}
+.seller-proceeds .proceeds-actions{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0}
+.seller-proceeds button{font:inherit;font-weight:700;cursor:pointer;min-height:48px;line-height:1.7;border:1px solid #3d5afe}
+.seller-proceeds .proceeds-error{background:#fff2f2;border:1px solid #c87b84;border-radius:12px;padding:20px;margin:24px 0;color:#80212d}
+.seller-proceeds .proceeds-error p{margin:0 0 8px}.seller-proceeds .proceeds-error ul{margin:0;padding-left:22px}
+.seller-proceeds .proceeds-result{padding:24px;background:#f3f6ff;border:1px solid #dce3f3;border-radius:14px;margin:24px 0}
+.seller-proceeds .proceeds-result-title{margin:0 0 18px}
+.seller-proceeds .proceeds-result-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.seller-proceeds .proceeds-result-card{background:#fff;border:1px solid #b9c5df;border-radius:10px;padding:18px;min-width:0}
+.seller-proceeds .proceeds-result-card h4{margin:0 0 8px;font-size:18px}
+.seller-proceeds .proceeds-result-amount{font-size:23px;font-weight:700;line-height:1.6;overflow-wrap:anywhere;color:#234295;margin-bottom:16px}
+.seller-proceeds .proceeds-result-amount>span{display:block}.seller-proceeds .proceeds-result-value{font-size:27px}
+.seller-proceeds .proceeds-result-card[data-state=shortfall] .proceeds-result-amount{color:#9b2634}
+.seller-proceeds .proceeds-result-details{display:grid;grid-template-columns:1fr auto;gap:8px 12px;font-size:14px;margin:0}
+.seller-proceeds .proceeds-result-details dt,.seller-proceeds .proceeds-result-details dd{margin:0;overflow-wrap:anywhere}
+.seller-proceeds .proceeds-result-details dd{text-align:right}
+.seller-proceeds .proceeds-result-comparison{font-weight:700;margin:18px 0 0}
+.seller-proceeds .proceeds-result-note{font-size:14px;line-height:1.8;margin:16px 0 0;color:#4d5875}
+@media(max-width:640px){.seller-proceeds .proceeds-plans,.seller-proceeds .proceeds-result-grid{grid-template-columns:1fr}.seller-proceeds .proceeds-loan,.seller-proceeds fieldset{padding-left:16px;padding-right:16px}.seller-proceeds .proceeds-result{padding:18px 14px}.seller-proceeds .proceeds-actions{flex-direction:column}.seller-proceeds .proceeds-actions button{width:100%}.seller-proceeds .proceeds-formula{padding:16px}.seller-proceeds .proceeds-result-amount{font-size:21px}}
