@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="348" viewBox="0 0 500 348" role="img" aria-labelledby="title desc">
+ <title id="title">地下車庫で測る3か所</title>
+ <desc id="desc">開口部の高さと幅、庫内で使える奥行き。実際の物件の寸法ではありません。</desc>
+ <defs>
+  <marker id="head" orient="auto-start-reverse" markerWidth="8" markerHeight="8" refX="5" refY="3" viewBox="0 0 6 6"><path d="M0 0 6 3 0 6Z" fill="#2346cd"/></marker>
+ </defs>
+ <rect width="500" height="348" rx="18" fill="#edf3ff"/>
+ <g stroke="#23385d" stroke-width="2.6" stroke-linejoin="round">
+  <path fill="#baccea" d="M82 114 186 48H426L322 114Z"/>
+  <path fill="#96afd7" d="M322 114 426 48V193L322 259Z"/>
+  <path fill="#fff" d="M82 114H322V259H298V137H106V259H82Z"/>
+  <path fill="#d8e5fb" d="M106 137H298V259H106Z"/>
+  <path fill="#b9cdeb" d="M106 137H210V193L106 259Z"/>
+  <path fill="#f7faff" d="M106 259 210 193H298V259Z"/>
+  <path fill="none" stroke-dasharray="6 5" d="M209 138V193"/>
+  <g transform="translate(150 166)">
+   <path d="M4 39 14 15Q18 6 27 6H77Q86 6 89 15L100 39" fill="#89b6ea"/>
+   <rect x="-6" y="28" width="15" height="8" rx="3" fill="#fff"/>
+   <rect x="95" y="28" width="15" height="8" rx="3" fill="#fff"/>
+   <rect x="1" y="54" width="16" height="24" rx="4" fill="#23385d"/>
+   <rect x="87" y="54" width="16" height="24" rx="4" fill="#23385d"/>
+   <path d="M-1 63V45Q-1 36 12 35H92Q105 36 105 45V63Q105 69 99 69H5Q-1 69-1 63Z" fill="#fff"/>
+   <rect x="7" y="45" width="18" height="8" rx="4" fill="#ffd57a"/>
+   <rect x="79" y="45" width="18" height="8" rx="4" fill="#ffd57a"/>
+   <path d="M35 56H69" fill="none" stroke-width="4"/>
+  </g>
+ </g>
+ <g stroke="#2346cd" stroke-width="1.6" stroke-dasharray="4 4">
+  <path d="M54 137H105M54 259H105M106 259V296M298 259V296M322 259L353 279M426 193L457 213"/>
+ </g>
+ <g fill="none" stroke="#2346cd" stroke-width="2.6" marker-start="url(#head)" marker-end="url(#head)"><path d="M57 141V255"/><path d="M111 289H293"/><path d="M352 272L444 214"/></g>
+ <g fill="#163699" font-family="'Noto Sans CJK JP','Hiragino Sans',sans-serif" font-size="22" font-weight="bold" text-anchor="middle">
+  <text x="31" y="193">高<tspan x="31" dy="25">さ</tspan></text>
+  <text x="202" y="320">幅</text><text x="427" y="279">奥行き</text>
+ </g>
+</svg>

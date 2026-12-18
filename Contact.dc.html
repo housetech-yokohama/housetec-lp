@@ -27,7 +27,10 @@
     .contact-phone-option{margin:20px 0 28px;padding:16px 18px;border:1px solid #DCE3F3;border-radius:12px;background:#F7F9FF;line-height:1.8}.contact-phone-option a{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 10px;min-height:44px;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:4px}.contact-phone-option strong{white-space:nowrap;font-size:20px}.contact-phone-option p{font-size:13px!important;margin:4px 0 0;color:#5B647A}
     .consultation-starters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0;}
     .consultation-starters button{font-size:13px;font-weight:700;line-height:1.6;text-align:left;min-height:44px;padding:10px 12px;border:1px solid #B8C3EF;border-radius:10px;background:#F7F9FF;color:#304BD8;cursor:pointer;}
-    .consultation-starters button:hover{background:#EDF0FF;}
+    .consultation-starters button:hover,.consultation-starters button[aria-pressed="true"]{background:#EDF0FF;border-color:#304BD8;}
+    .consultation-starters button:last-child{grid-column:1/-1;}
+    .contact-agent{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;cursor:pointer;}
+    .contact-agent input{width:18px;height:18px;padding:0!important;margin:0;accent-color:#304BD8;}
     .consultation-starters button:focus-visible{outline:3px solid #1B2440;outline-offset:3px;}
     .consultation-starters button:disabled{opacity:.6;cursor:default;}
     @media (max-width:768px){ header nav{display:none!important;} }
@@ -86,11 +89,22 @@
     </sc-if>
     <sc-if value="{{ notSubmitted }}" hint-placeholder-val="{{ true }}">
       <div>
-        <div style="font-size:13px;font-weight:700;color:#3D5AFE;letter-spacing:0.1em;margin-bottom:8px;">売却・相続・住み替えのご相談</div>
-        <h1 style="font-size:30px;font-weight:900;margin:0 0 12px;">不動産の無料相談</h1>
-        <p style="font-size:15px;color:#5B647A;line-height:1.8;margin:0 0 36px;">売却方法・費用・住み替えの順番を、今の状況から一緒に整理します。相続した家や他社で販売中の物件、まだ売るか迷っている方もご相談ください。購入のご相談も承ります。</p>
+        <sc-if value="{{ isPurchase }}" hint-placeholder-val="{{ false }}">
+          <div>
+            <div style="font-size:13px;font-weight:700;color:#304BD8;letter-spacing:0.1em;margin-bottom:8px;">横浜・白楽のハウステック</div>
+            <h1 style="font-size:30px;font-weight:900;margin:0 0 12px;">中古戸建ての購入相談</h1>
+            <p style="font-size:15px;color:#5B647A;line-height:1.8;margin:0 0 24px;">「今の予算でどこまで直せる？」「うちの車は入る？」など、気になることをお聞かせください。まだ候補が決まっていない方も無料でご相談いただけます。</p>
+          </div>
+        </sc-if>
+        <sc-if value="{{ isGeneral }}" hint-placeholder-val="{{ true }}">
+          <div>
+            <div style="font-size:13px;font-weight:700;color:#304BD8;letter-spacing:0.1em;margin-bottom:8px;">売却・相続・住み替え・購入のご相談</div>
+            <h1 style="font-size:30px;font-weight:900;margin:0 0 12px;">不動産の無料相談</h1>
+            <p style="font-size:15px;color:#5B647A;line-height:1.8;margin:0 0 24px;">売却方法・費用・住み替えの順番を、今の状況から一緒に整理します。相続した家や他社で販売中の物件、まだ売るか迷っている方もご相談ください。<a href="/buy.html">中古戸建ての購入</a>もお手伝いします。</p>
+          </div>
+        </sc-if>
         <p style="font-size:14px;color:#5B647A;line-height:1.8;">必須はお名前・メールアドレス・ご相談内容の3項目です。電話番号は任意です。担当者が内容を確認し、2営業日以内にご連絡いたします。</p>
-        <aside class="contact-phone-option" aria-label="電話での売却相談"><a href="tel:0454303383">電話で売却相談 <strong>045-430-3383</strong></a><p>営業時間 10:00〜19:30／定休日 水曜日<br/>営業時間外やメールをご希望の方は、下のフォームをご利用ください。</p></aside>
+        <aside class="contact-phone-option" aria-label="電話でのご相談"><a href="tel:0454303383">電話で相談する <strong>045-430-3383</strong></a><p>営業時間 10:00〜19:30／定休日 水曜日<br/>営業時間外やメールをご希望の方は、下のフォームをご利用ください。</p></aside>
         <form id="contact-form" aria-busy="{{ submitting }}" onSubmit="{{ handleSubmit }}" style="display:flex;flex-direction:column;gap:20px;">
           <div>
             <label htmlFor="contact-name" style="font-size:13px;font-weight:700;display:block;margin-bottom:8px;">お名前 <span style="color:#FF7A59;">必須</span></label>
@@ -102,14 +116,18 @@
           </div>
           <div>
             <label htmlFor="contact-message" style="font-size:13px;font-weight:700;display:block;margin-bottom:8px;">ご相談内容 <span style="color:#FF7A59;">必須</span></label>
-            <p id="contact-message-help" style="font-size:13px;line-height:1.8;color:#5B647A;margin:0 0 10px;">短い文章で大丈夫です。下から近いテーマを選ぶと、相談文の書き出しが入ります。所在地は町名までなど、分かる範囲でお知らせください。詳しい住所や物件資料は、送信時には必要ありません。</p>
+            <p id="contact-message-help" style="font-size:13px;line-height:1.8;color:#5B647A;margin:0 0 10px;">下のテーマから相談文の書き出しを選べます。{{ messageHelp }}</p>
             <div class="consultation-starters" role="group" aria-label="相談文の書き出しを選ぶ">
               <button type="button" disabled="{{ submitting }}" onClick="{{ chooseInheritance }}">相続した家</button>
               <button type="button" disabled="{{ submitting }}" onClick="{{ chooseSaleReview }}">他社で販売中</button>
               <button type="button" disabled="{{ submitting }}" onClick="{{ chooseRelocation }}">売却と住み替え</button>
               <button type="button" disabled="{{ submitting }}" onClick="{{ chooseComparison }}">売却方法の比較</button>
+              <button type="button" disabled="{{ submitting }}" aria-pressed="{{ isPurchase }}" onClick="{{ choosePurchase }}">中古戸建ての購入</button>
             </div>
-            <p role="status" aria-live="polite" style="font-size:13px;line-height:1.8;color:#304BD8;margin:0 0 10px;">{{ starterNotice }}</p><textarea aria-describedby="contact-message-help" id="contact-message" name="message" disabled="{{ submitting }}" required="true" value="{{ form.message }}" onChange="{{ onMessage }}" rows="6" style="width:100%;padding:14px 16px;border:1.5px solid #E7EAF3;border-radius:12px;font-size:15px;color:#1B2440;box-sizing:border-box;resize:vertical;" placeholder="例：相続した家の売却を考えています。何から始めればよいか相談したいです。"></textarea>
+            <p role="status" aria-live="polite" style="font-size:13px;line-height:1.8;color:#304BD8;margin:0 0 10px;">{{ starterNotice }}</p><textarea aria-describedby="contact-message-help" id="contact-message" name="message" disabled="{{ submitting }}" required="true" value="{{ form.message }}" onChange="{{ onMessage }}" rows="{{ messageRows }}" style="width:100%;padding:14px 16px;border:1.5px solid #E7EAF3;border-radius:12px;font-size:15px;color:#1B2440;box-sizing:border-box;resize:vertical;" placeholder="{{ messagePlaceholder }}"></textarea>
+            <sc-if value="{{ isPurchase }}" hint-placeholder-val="{{ false }}">
+              <label class="contact-agent"><input type="checkbox" disabled="{{ submitting }}" checked="{{ requestTamura }}" onChange="{{ onRequestTamura }}" />田村太一を指名する（任意）</label>
+            </sc-if>
           </div>
           <div>
             <label htmlFor="contact-phone" style="font-size:13px;font-weight:700;display:block;margin-bottom:8px;">電話番号 <span style="color:#5B647A;font-weight:400;">任意</span></label>
@@ -126,7 +144,7 @@
           <p style="font-size:13px;color:#5B647A;"><a href="/privacy.html" target="_blank" rel="noopener noreferrer">お問い合わせ情報の取り扱い</a>をご確認のうえ送信してください。</p>
           <button type="submit" disabled="{{ submitting }}" style="margin-top:8px;font-size:16px;font-weight:700;color:#fff;background:#3D5AFE;border:none;border-radius:999px;padding:16px 32px;box-shadow:0 12px 24px -8px rgba(61,90,254,0.5);cursor:pointer;">{{ submitLabel }}</button>
         </form>
-        <p style="margin:24px 0 0;padding-top:20px;border-top:1px solid #E2E7F2;font-size:14px;line-height:1.8;color:#5B647A;">初めての方へ｜<a href="/kanagawa-baikyaku.html#tamura" target="_blank" rel="noopener noreferrer">営業部 田村課長の紹介を見る（別タブで開きます）</a></p>
+        <p style="margin:24px 0 0;padding-top:20px;border-top:1px solid #E2E7F2;font-size:14px;line-height:1.8;color:#5B647A;">初めての方へ｜<a href="/tamura.html" target="_blank" rel="noopener noreferrer">営業部 田村太一の紹介を見る（別タブで開きます）</a></p>
       </div>
     </sc-if>
   </section>
@@ -162,6 +180,7 @@ function emptyForm() {
 }
 
 const CONSULTATION_STARTERS = Object.freeze({
+  purchase: '中古戸建ての購入について相談したいです。\n【希望エリア】\n【諸費用・修繕費を含む予算】\n【入居希望時期】\n【気になること・物件のURL】',
   inheritance: '相続した家について、貸す場合と売る場合の違いや、売却の進め方を相談したいです。',
   relocation: '自宅の売却と住み替え先の購入を、どの順番で進めるか相談したいです。',
   sale_review: '他社で販売中の物件について、売出価格・掲載写真・販売方法を見直せるか相談したいです。',
@@ -177,15 +196,18 @@ function requestedStarter() {
     return Object.prototype.hasOwnProperty.call(CONSULTATION_STARTERS, topic) ? topic : '';
   } catch (_) { return ''; }
 }
-function startingForm() {
-  const form = emptyForm();
+function initialConsultation() {
   const topic = requestedStarter();
-  if (topic) form.message = CONSULTATION_STARTERS[topic];
-  return form;
+  return {
+    topic,
+    requestTamura: false,
+    form: { ...emptyForm(), message: CONSULTATION_STARTERS[topic] || '' },
+    starterNotice: topic ? '選んだテーマの相談文を入れています。内容は自由に書き換えられます。' : '',
+  };
 }
 
 class Component extends DCLogic {
-  state = { submitting: false, submitted: false, submitFailed: false, errorMessage: '', starterNotice: requestedStarter() ? '選んだテーマの相談文を入れています。内容は自由に書き換えられます。' : '', form: startingForm() };
+  state = { submitting: false, submitted: false, submitFailed: false, errorMessage: '', ...initialConsultation() };
   // A synchronous guard also prevents duplicates before React updates state.
   submitInFlight = false;
   set = (key, val) => this.setState(s => ({ form: { ...s.form, [key]: val } }));
@@ -195,10 +217,12 @@ class Component extends DCLogic {
     this.setState(s => {
       if (this.submitInFlight || s.submitting || s.submitted) return {};
       const message = s.form.message.trim();
-      if (message && !Object.values(CONSULTATION_STARTERS).includes(message)) {
-        return { starterNotice: '入力済みの文章は残しています。必要に応じて、そのまま編集してください。' };
+      const selection = { topic, requestTamura: topic === 'purchase' && s.requestTamura };
+      if (message && s.form.message !== CONSULTATION_STARTERS[s.topic]) {
+        return { ...selection, starterNotice: '入力済みの文章は残しています。必要に応じて、そのまま編集してください。' };
       }
       return {
+        ...selection,
         form: { ...s.form, message: CONSULTATION_STARTERS[topic] },
         starterNotice: '相談文を入れました。分かる範囲で付け足すか、この内容でご相談いただけます。',
       };
@@ -236,7 +260,7 @@ class Component extends DCLogic {
           name: f.name.trim(),
           phone: f.phone.trim(),
           email: f.email.trim(),
-          message: f.message.trim(),
+          message: (this.state.topic === 'purchase' && this.state.requestTamura ? '担当は田村太一さんを希望します。\n' : '') + f.message.trim(),
           _gotcha: '',
         }),
       });
@@ -264,7 +288,20 @@ class Component extends DCLogic {
 
   renderVals() {
     const f = this.state.form;
+    const isPurchase = this.state.topic === 'purchase';
     return {
+      isPurchase,
+      isGeneral: !isPurchase,
+      messageHelp: isPurchase
+        ? 'ご希望やご質問は分かる範囲でお書きください。物件のURLは任意です。未定の項目は空欄でも構いません。'
+        : '短い文章で大丈夫です。詳しい住所や物件資料は、送信時には必要ありません。',
+      messageRows: isPurchase ? 9 : 6,
+      messagePlaceholder: isPurchase
+        ? '例：鶴見区で、入居前の工事も含めて3,000万円以内の家を探しています。'
+        : '例：相続した家の売却を考えています。何から始めればよいか相談したいです。',
+      requestTamura: this.state.requestTamura,
+      onRequestTamura: e => this.setState({ requestTamura: e.target.checked }),
+      choosePurchase: () => this.chooseStarter('purchase'),
       submitted: this.state.submitted,
       notSubmitted: !this.state.submitted,
       submitting: this.state.submitting,

@@ -182,7 +182,7 @@ test('markup exposes an error and phone fallback; stale home links and PII loggi
 });
 
 test('fixed consultation topics arrive as editable message text without sending', () => {
-  for (const topic of ['inheritance', 'relocation', 'sale_review', 'comparison', 'occupied_sale', 'demolition_comparison']) {
+  for (const topic of ['inheritance', 'relocation', 'sale_review', 'comparison', 'occupied_sale', 'demolition_comparison', 'purchase']) {
     const s = setup(success, { search: '?topic=' + topic, keepInitial: true });
     assert.ok(s.component.state.form.message.length > 10);
     assert.equal(s.component.state.form.name, '');
@@ -193,11 +193,78 @@ test('fixed consultation topics arrive as editable message text without sending'
   }
 });
 test('unknown, duplicate or arbitrary URL text never becomes the enquiry message', () => {
-  for (const search of ['?topic=private@example.com', '?topic=__proto__', '?topic=inheritance&topic=relocation', '?message=private@example.com', '?topic=%3Cscript%3E']) {
+  for (const search of ['?topic=private@example.com', '?topic=__proto__', '?topic=inheritance&topic=relocation', '?topic=purchase&topic=purchase', '?message=private@example.com', '?topic=%3Cscript%3E']) {
     const s = setup(success, { search, keepInitial: true });
     assert.equal(s.component.state.form.message, '');
     assert.equal(s.calls.length, 0);
   }
+});
+test('purchase link and button give the same editable, optional prompts without auto-requesting an agent', async () => {
+  const direct = setup(success, { search: '?topic=purchase&message=private@example.com&agent=tamura', keepInitial: true });
+  const s = setup(success, { keepInitial: true });
+  assert.match(html, /onClick="{{ choosePurchase }}">中古戸建ての購入/);
+  assert.match(html, /href="\/tamura\.html"[^>]*>[^<]*田村太一/);
+  assert.match(html, /href="\/buy\.html"/);
+  assert.ok(s.component.renderVals().isGeneral);
+  s.component.renderVals().choosePurchase();
+  for (const src of [direct, s]) {
+    const vals = src.component.renderVals();
+    assert.ok(vals.isPurchase);
+    assert.equal(vals.isGeneral, false);
+    assert.equal(vals.requestTamura, false);
+    assert.equal(vals.form.message, direct.initialMessage);
+    assert.doesNotMatch(vals.form.message, /田村|private@example.com/);
+    for (const word of ['購入','希望エリア','諸費用','修繕費','予算','入居希望時期','気になること','URL']) {
+      assert.ok(vals.form.message.includes(word), word);
+    }
+    assert.match(vals.messageHelp, /未定の項目は空欄/);
+    assert.equal(src.calls.length, 0);
+  }
+  const v = direct.component.renderVals();
+  v.onName({ target: { value: '社内テスト' } });
+  v.onEmail({ target: { value: 'qa@example.com' } });
+  await v.handleSubmit(event());
+  assert.equal(direct.calls.length, 1);
+  assert.equal(JSON.parse(direct.calls[0][1].body).message, direct.initialMessage);
+});
+test('agent request is explicit, never duplicates an edited message on retry and uses the existing endpoint', async () => {
+  let attempt = 0;
+  const s = setup(() => ++attempt === 1 ? { ok: false } : success(), { search: '?topic=purchase' });
+  const vals = s.component.renderVals();
+  const message = '物件の候補はまだありません。';
+  vals.onMessage({ target: { value: message } });
+  vals.onRequestTamura({ target: { checked: true } });
+  assert.equal(s.calls.length, 0);
+  await vals.handleSubmit(event());
+  assert.ok(s.component.state.submitFailed);
+  assert.equal(s.component.state.form.message, message);
+  assert.ok(s.component.renderVals().requestTamura);
+  await vals.handleSubmit(event());
+  assert.ok(s.component.state.submitted);
+  assert.equal(s.calls.length, 2);
+  for (const [url, req] of s.calls) {
+    assert.equal(url, 'https://formspree.io/f/xnppendv');
+    const payload = JSON.parse(req.body);
+    assert.equal(payload.message, '担当は田村太一さんを希望します。\n' + message);
+    assert.equal(payload.inquiry_type, '無料相談');
+    assert.equal(payload.phone, '');
+  }
+});
+test('switching out of purchase clears the optional request and protects a visitor’s edits', async () => {
+  const s = setup(success, { search: '?topic=purchase' });
+  const vals = s.component.renderVals();
+  const message = '売却も考えています。';
+  vals.onMessage({ target: { value: message } });
+  vals.onRequestTamura({ target: { checked: true } });
+  vals.chooseInheritance();
+  assert.ok(s.component.renderVals().isGeneral);
+  assert.equal(s.component.renderVals().requestTamura, false);
+  vals.choosePurchase();
+  assert.equal(s.component.renderVals().requestTamura, false);
+  assert.equal(s.component.state.form.message, message);
+  assert.match(s.component.state.starterNotice, /入力済み/);
+  await vals.handleSubmit(event());
+  assert.equal(JSON.parse(s.calls[0][1].body).message, message);
 });
 test('a starter preserves other fields and never overwrites a visitor-edited message', () => {
   const s = setup(success, { keepInitial: true });

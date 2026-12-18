@@ -120,6 +120,11 @@
     @keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
     #voice-row > div:nth-child(1){transform:rotate(-1deg);}
     #voice-row > div:nth-child(3){transform:rotate(1deg);}
+    @media (min-width:769px) and (max-width:960px){
+      header{padding-inline:16px!important;}
+      header nav a{font-size:13px!important;}
+      #header-ctas a{padding-inline:10px!important;}
+    }
     @media (max-width:768px){ header nav{display:none!important;} body{overflow-x:hidden;} }
     @media (max-width:480px){
       body{overflow-x:hidden;}
@@ -188,9 +193,10 @@
   <!-- HEADER -->
   <header style="display:flex;align-items:center;justify-content:space-between;padding:16px 48px;position:sticky;top:0;background:rgba(255,255,255,0.92);backdrop-filter:blur(6px);z-index:50;border-bottom:1px solid #EEF0F7;">
     <a href="/" aria-label="有限会社ハウステック 公式ホームページ"><img width="200" height="226" decoding="async" src="assets/logo.png" alt="有限会社ハウステック" style="height:44px;width:auto;object-fit:contain;" /></a>
-    <nav style="display:flex;align-items:center;gap:32px;">
+    <nav aria-label="メインメニュー" style="display:flex;align-items:center;gap:clamp(10px,calc(5vw - 29px),32px);white-space:nowrap;">
       <a href="/kanagawa-baikyaku.html" style="font-size:14px;font-weight:500;color:#1B2440;">売却ガイド</a>
       <a href="#flow" style="font-size:14px;font-weight:500;color:#1B2440;">売却の流れ</a>
+      <a href="/buy.html" style="font-size:14px;font-weight:500;color:#1B2440;">購入相談</a>
       <a href="#achievement" style="font-size:14px;font-weight:500;color:#1B2440;">実績</a>
       <a href="#voice" style="font-size:14px;font-weight:500;color:#1B2440;">お客様の声</a>
       <a href="#about" style="font-size:14px;font-weight:500;color:#1B2440;">会社案内</a>
@@ -214,6 +220,8 @@
     <a href="/kanagawa-baikyaku.html" style="font-size:16px;font-weight:700;color:#1B2440;">神奈川区の売却ガイド</a>
     <a href="/hakuraku-baikyaku.html" style="font-size:16px;font-weight:700;color:#1B2440;">白楽の売却ガイド</a>
     <a href="/oguchi-souzoku-jirei.html" style="font-size:16px;font-weight:700;color:#1B2440;">大口の相続売却事例</a>
+    <a href="/buy.html" style="font-size:16px;font-weight:700;color:#1B2440;">中古戸建ての購入相談</a>
+    <a href="/tamura.html" style="font-size:16px;font-weight:700;color:#1B2440;">担当者紹介（田村太一）</a>
     <a href="#service" onClick="{{ closeMenu }}" style="font-size:16px;font-weight:700;color:#1B2440;">サービス</a>
     <a href="#flow" onClick="{{ closeMenu }}" style="font-size:16px;font-weight:700;color:#1B2440;">売却の流れ</a>
     <a href="#achievement" onClick="{{ closeMenu }}" style="font-size:16px;font-weight:700;color:#1B2440;">実績</a>
@@ -541,8 +549,10 @@
       <div style="display:flex;gap:56px;flex-wrap:wrap;">
         <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;">
           <a href="#about" style="color:#C6CCDE;">会社案内</a>
+          <a href="/tamura.html" style="color:#C6CCDE;">担当者紹介（田村太一）</a>
           <a href="#service" style="color:#C6CCDE;">サービス</a>
           <a href="#flow" style="color:#C6CCDE;">売却の流れ</a>
+          <a href="/buy.html" style="color:#C6CCDE;">中古戸建ての購入相談</a>
         </div>
         <div style="display:flex;flex-direction:column;gap:10px;font-size:13px;">
           <a href="/kanagawa-baikyaku.html" style="color:#C6CCDE;">神奈川区の売却ガイド</a>

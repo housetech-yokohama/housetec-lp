@@ -52,12 +52,37 @@ test('approved topic links retain consultation click measurement without sending
   for(const event of events) assert.deepEqual(Object.keys(event[2]),['cta_location','form_type','transport_type']);
   assert.ok(!JSON.stringify(events).includes('topic='));
 });
+test('purchase CTAs on the three public pages measure only the button and destination form', () => {
+  for (const [pathname,location] of [
+    ['/tamura.html','tamura_buy'],
+    ['/buy.html','buyer_hero'],
+    ['/buy.html','buyer_bottom'],
+    ['/bukkonishi-garage.html','garage_guide']
+  ]) {
+    const cta = consultationAnchor('/Contact.dc.html?topic=purchase',location);
+    const s=setup({pathname});
+    assert.equal(s.commands().find(v=>v[0]==='config')[2].page_location,s.window.location.origin+pathname);
+    s.handlers.click({composedPath:()=>[cta]});
+    const events=s.commands().filter(v=>v[0]==='event');
+    assert.equal(events.length,1);
+    assert.equal(events[0][1],'consultation_click');
+    assert.deepEqual({...events[0][2]}, {cta_location:location,form_type:'contact',transport_type:'beacon'});
+    assert.doesNotMatch(JSON.stringify(s.commands()),/secret@|private@|topic=|purchase/);
+    for(const options of [{host:'housetec-lp-preview.vercel.app'},{off:true}]) {
+      const blocked=setup({...options,pathname});
+      blocked.handlers.click({composedPath:()=>[cta]});
+      assert.equal(blocked.commands().length,0);
+    }
+  }
+});
 test('consultation measurement rejects arbitrary, duplicate, cross-origin and private URL input', () => {
   const s=setup();
   for(const href of [
     '/Contact.dc.html?topic=private@example.com',
     '/Contact.dc.html?topic=inheritance&email=private@example.com',
     '/Contact.dc.html?topic=inheritance&topic=relocation',
+    '/Contact.dc.html?topic=purchase&topic=purchase',
+    '/Contact.dc.html?topic=purchase&message=private@example.com',
     '/Contact.dc.html?message=private@example.com',
     '/Assessment.dc.html?topic=inheritance',
     '/Contact.dc.html?topic=inheritance#private',
@@ -95,6 +120,10 @@ test('inheritance guide is a fixed public page and consultation clicks stay dist
 });
 
 const distributionCampaigns = [
+  ['instagram','social','tamura_bio','/tamura.html'],
+  ['youtube','social','tamura_bio','/tamura.html'],
+  ['tiktok','social','tamura_bio','/tamura.html'],
+  ['x','social','tamura_bio','/tamura.html'],
   ['google','organic','souzoku_guide_post','/souzoku-baikyaku.html'],
   ['instagram','social','souzoku_guide_story','/souzoku-baikyaku.html'],
   ['google','organic','kanagawa_market_post','/kanagawa-baikyaku.html'],
@@ -111,7 +140,7 @@ const distributionCampaigns = [
   ['youtube','referral','inheritance_cleanup_video_20261203','/souzoku-baikyaku.html']
 ];
 for (const [source,medium,name,pathname] of distributionCampaigns) {
-  test(name+': only the approved constants are passed while raw queries and referrers stay private',()=>{
+  test(source+' '+name+': only the approved constants are passed while raw queries and referrers stay private',()=>{
     const s=setup({pathname,search:'?utm_source='+source+'&utm_medium='+medium+'&utm_campaign='+name+'&fbclid=private-token&email=hidden@example.com',hash:'#hidden@example.com'});
     const config=s.commands().find(v=>v[0]==='config')[2];
     assert.equal(config.campaign_source,source);assert.equal(config.campaign_medium,medium);assert.equal(config.campaign_name,name);
@@ -123,7 +152,7 @@ for (const [source,medium,name,pathname] of distributionCampaigns) {
     assert.ok(s.commands().some(v=>v[0]==='event'&&v[1]==='consultation_click'));
     assert.ok(!s.commands().some(v=>v[0]==='event'&&v[1]==='generate_lead'));
   });
-  test(name+': restricted to the guide and suppressed on previews or opt-out',()=>{
+  test(source+' '+name+': restricted to its page and suppressed on previews or opt-out',()=>{
     const query='?utm_source='+source+'&utm_medium='+medium+'&utm_campaign='+name;
     const wrong=setup({pathname:'/Contact.dc.html',search:query});
     assert.equal(wrong.commands().find(v=>v[0]==='config')[2].campaign_name,undefined);
@@ -132,6 +161,19 @@ for (const [source,medium,name,pathname] of distributionCampaigns) {
     }
   });
 }
+test('profile campaigns reject unsupported sources, wrong media and links to other pages',()=>{
+  for(const [pathname,source,medium] of [
+    ['/tamura.html','facebook','social'],
+    ['/tamura.html','youtube','referral'],
+    ['/buy.html','instagram','social'],
+    ['/bukkonishi-garage.html','tiktok','social'],
+    ['/','x','social']
+  ]) {
+    const s=setup({pathname,search:'?utm_source='+source+'&utm_medium='+medium+'&utm_campaign=tamura_bio'});
+    const config=s.commands().find(v=>v[0]==='config')[2];
+    for(const key of ['campaign_source','campaign_medium','campaign_name']) assert.equal(config[key],undefined);
+  }
+});
 test('distribution matching rejects unknown, incomplete, mixed and duplicate campaign input',()=>{
   const invalid=[
     'utm_source=google&utm_medium=social&utm_campaign=souzoku_guide_post',
